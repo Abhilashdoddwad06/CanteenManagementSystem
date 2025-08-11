@@ -66,6 +66,47 @@ public class MenuDAO {
         return menuList;
     }
     
+    public boolean isMenuItemNameExists(String itemName) {
+        String sql = "SELECT COUNT(*) FROM Menu WHERE LOWER(Name) = LOWER(?)";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, itemName);
+            ResultSet rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+            
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
+    
+    public boolean isMenuItemNameExistsExcludingId(String itemName, int excludeId) {
+        String sql = "SELECT COUNT(*) FROM Menu WHERE LOWER(Name) = LOWER(?) AND Food_Id != ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, itemName);
+            pstmt.setInt(2, excludeId);
+            ResultSet rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+            
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
+    
     public boolean addMenuItem(Menu menu) {
         String sql = "INSERT INTO Menu (Name, Category, Price, Availability) VALUES (?, ?, ?, ?)";
         
