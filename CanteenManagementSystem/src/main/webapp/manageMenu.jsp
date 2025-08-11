@@ -30,6 +30,20 @@
             "Beverages": 20
         };
         
+        // Store existing menu item names for duplicate checking
+        const existingMenuNames = [
+            <% if (menuList != null) {
+                for (int i = 0; i < menuList.size(); i++) {
+                    Menu menu = menuList.get(i);
+                    // Exclude current item being edited
+                    if (editMenu == null || menu.getFoodId() != editMenu.getFoodId()) {
+            %>
+                "<%= menu.getName().toLowerCase().replace("\"", "\\\"") %>"<%= i < menuList.size() - 1 ? "," : "" %>
+            <%  }
+                }
+            } %>
+        ];
+        
         function validateMenuForm() {
             let name = document.getElementById("name").value.trim();
             let category = document.getElementById("category").value.trim();
@@ -42,6 +56,12 @@
             
             if (name.toLowerCase().includes("null")) {
                 alert("Menu item name cannot contain the word 'null'!");
+                return false;
+            }
+            
+            // Check for duplicate menu item name (case insensitive)
+            if (existingMenuNames.includes(name.toLowerCase())) {
+                alert("Menu item with this name already exists! Please choose a different name.");
                 return false;
             }
             
@@ -70,6 +90,9 @@
                     nameError.style.color = "var(--danger-color)";
                 } else if (name.length < 2) {
                     nameError.textContent = "Name must be at least 2 characters";
+                    nameError.style.color = "var(--danger-color)";
+                } else if (existingMenuNames.includes(name.toLowerCase())) {
+                    nameError.textContent = "Menu item with this name already exists";
                     nameError.style.color = "var(--danger-color)";
                 } else {
                     nameError.textContent = "✓ Valid name";

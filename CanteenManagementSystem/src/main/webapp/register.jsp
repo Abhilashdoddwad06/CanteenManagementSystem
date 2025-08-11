@@ -41,11 +41,13 @@
             <form action="RegisterServlet" method="post" onsubmit="return validateForm()">
                 <div class="form-group">
                     <label for="loginId">
-                        <i class="fas fa-id-badge"></i> User ID *
+                        <i class="fas fa-id-badge"></i> Customer ID *
                     </label>
                     <input type="text" id="loginId" name="loginId" required
                            value="<%= request.getAttribute("loginId") != null ? request.getAttribute("loginId") : "" %>"
-                           placeholder="Pick customer id above <%= request.getAttribute("suggestedId") != null ? request.getAttribute("suggestedId") : 1001 %>">
+                           placeholder="Pick customer id above <%= request.getAttribute("suggestedId") != null ? request.getAttribute("suggestedId") : 1001 %>"
+                           onblur="validateCustomerId()">
+                    <small id="customerIdError" class="validation-message"></small>
                 </div>
                 
                 <div class="form-group">
@@ -122,6 +124,23 @@
                 return false;
             }
             
+            // Validate Customer ID is numeric
+            if (!isNumeric(loginId)) {
+                alert("Customer ID must be a valid number! Please enter only digits.");
+                return false;
+            }
+            
+            let customerIdNum = parseInt(loginId);
+            if (customerIdNum <= 0) {
+                alert("Customer ID must be a positive number greater than 0!");
+                return false;
+            }
+            
+            if (customerIdNum < 1000) {
+                alert("Customer ID must be at least 1000 or higher!");
+                return false;
+            }
+            
             if (name.toLowerCase().includes("null")) {
                 alert("Name cannot contain the word 'null'!");
                 return false;
@@ -152,10 +171,40 @@
             return true;
         }
         
+        function isNumeric(str) {
+            return /^\d+$/.test(str);
+        }
+        
         function isInvalidPhonePattern(phone) {
             if (/^(.)\1+$/.test(phone)) return true;
             if (phone === "1234567890" || phone === "0123456789") return true;
             return false;
+        }
+        
+        function validateCustomerId() {
+            let loginId = document.getElementById("loginId").value.trim();
+            let customerIdError = document.getElementById("customerIdError");
+            
+            if (loginId) {
+                if (!isNumeric(loginId)) {
+                    customerIdError.textContent = "Customer ID must be a valid number";
+                    customerIdError.style.color = "var(--danger-color)";
+                } else {
+                    let customerIdNum = parseInt(loginId);
+                    if (customerIdNum <= 0) {
+                        customerIdError.textContent = "Customer ID must be positive";
+                        customerIdError.style.color = "var(--danger-color)";
+                    } else if (customerIdNum < 1000) {
+                        customerIdError.textContent = "Customer ID must be at least 1000";
+                        customerIdError.style.color = "var(--danger-color)";
+                    } else {
+                        customerIdError.textContent = "✓ Valid Customer ID";
+                        customerIdError.style.color = "var(--success-color)";
+                    }
+                }
+            } else {
+                customerIdError.textContent = "";
+            }
         }
         
         function validateName() {
