@@ -78,6 +78,32 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
         
+        // Validation: Check if Customer ID is numeric
+        if (!isNumeric(loginId)) {
+            request.setAttribute("error", "Customer ID must be a valid number! Please enter only digits.");
+            request.getRequestDispatcher("register.jsp").forward(request, response);
+            return;
+        }
+        
+        // Validation: Check if Customer ID is a positive integer
+        try {
+            int customerId = Integer.parseInt(loginId);
+            if (customerId <= 0) {
+                request.setAttribute("error", "Customer ID must be a positive number greater than 0!");
+                request.getRequestDispatcher("register.jsp").forward(request, response);
+                return;
+            }
+            if (customerId < 1000) {
+                request.setAttribute("error", "Customer ID must be at least 1000 or higher!");
+                request.getRequestDispatcher("register.jsp").forward(request, response);
+                return;
+            }
+        } catch (NumberFormatException e) {
+            request.setAttribute("error", "Customer ID must be a valid integer number!");
+            request.getRequestDispatcher("register.jsp").forward(request, response);
+            return;
+        }
+        
         // Validation: Check if name contains "null" (case insensitive)
         if (name.toLowerCase().contains("null")) {
             request.setAttribute("error", "Name cannot contain the word 'null'!");
@@ -108,7 +134,7 @@ public class RegisterServlet extends HttpServlet {
         
         // Validation: Login ID uniqueness
         if (customerDAO.isLoginIdExists(loginId)) {
-            request.setAttribute("error", "User ID already exists! Please choose a different one.");
+            request.setAttribute("error", "Customer ID already exists! Please choose a different one.");
             request.getRequestDispatcher("register.jsp").forward(request, response);
             return;
         }
@@ -151,6 +177,19 @@ public class RegisterServlet extends HttpServlet {
         } else {
             request.setAttribute("error", "Registration failed! Please try again.");
             request.getRequestDispatcher("register.jsp").forward(request, response);
+        }
+    }
+    
+    // Helper method to check if string is numeric
+    private boolean isNumeric(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        try {
+            Integer.parseInt(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
     

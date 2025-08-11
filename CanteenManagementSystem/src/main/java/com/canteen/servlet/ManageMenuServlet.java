@@ -174,6 +174,15 @@ public class ManageMenuServlet extends HttpServlet {
             boolean availability = "on".equals(availabilityParam);
             
             if ("add".equals(action)) {
+                // Check for duplicate menu item name (case insensitive)
+                if (menuDAO.isMenuItemNameExists(name)) {
+                    request.setAttribute("error", "Menu item with this name already exists! Please choose a different name.");
+                    List<Menu> menuList = menuDAO.getAllMenuItemsForAdmin();
+                    request.setAttribute("menuList", menuList);
+                    request.getRequestDispatcher("manageMenu.jsp").forward(request, response);
+                    return;
+                }
+                
                 Menu menu = new Menu(name, category, price, availability);
                 if (menuDAO.addMenuItem(menu)) {
                     // Clear form data on success
@@ -188,6 +197,17 @@ public class ManageMenuServlet extends HttpServlet {
             } else if ("update".equals(action)) {
                 String foodIdParam = request.getParameter("foodId");
                 int foodId = Integer.parseInt(foodIdParam);
+                
+                // Check for duplicate menu item name excluding current item (case insensitive)
+                if (menuDAO.isMenuItemNameExistsExcludingId(name, foodId)) {
+                    request.setAttribute("error", "Menu item with this name already exists! Please choose a different name.");
+                    List<Menu> menuList = menuDAO.getAllMenuItemsForAdmin();
+                    request.setAttribute("menuList", menuList);
+                    Menu editMenu = menuDAO.getMenuItemById(foodId);
+                    request.setAttribute("editMenu", editMenu);
+                    request.getRequestDispatcher("manageMenu.jsp").forward(request, response);
+                    return;
+                }
                 
                 Menu menu = new Menu(name, category, price, availability);
                 menu.setFoodId(foodId);
